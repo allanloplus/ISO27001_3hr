@@ -649,8 +649,17 @@
   function reportView(html, name, back) {
     stopTalk();
     app.innerHTML = '<div class="wrap"><div class="row rp-actions">' + back + '<span class="grow"></span><button class="btn" id="rpPrint">列印 / 另存 PDF</button><button class="btn" id="rpDl">下載報告（HTML）</button></div>' + html + "</div>";
-    document.getElementById("rpPrint").addEventListener("click", function () { document.getElementById("printArea").innerHTML = html; window.print(); });
-    document.getElementById("rpDl").addEventListener("click", function () { download(name, html); });
+    /* 被嵌入（如 Google 協作平台）時，沙箱會擋下載與列印：改開新視窗處理 */
+    var FS = window.FrameSafe;
+    function viaWindow(action, btn) { if (!FS.openDoc({ title: name, css: RP_CSS, html: html, filename: name, action: action })) FS.blockedNotice(btn); }
+    document.getElementById("rpPrint").addEventListener("click", function () {
+      if (FS && FS.framed) return viaWindow("print", this);
+      document.getElementById("printArea").innerHTML = html; window.print();
+    });
+    document.getElementById("rpDl").addEventListener("click", function () {
+      if (FS && FS.framed) return viaWindow("download", this);
+      download(name, html);
+    });
     window.scrollTo(0, 0);
   }
 

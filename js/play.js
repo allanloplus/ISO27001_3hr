@@ -55,7 +55,7 @@
     }[S.mode];
     renderTranscript(); renderTicks(); renderChapters();
     pref.ch = ch.id; store(PSTORE, pref);
-    if (location.hash.slice(1) !== ch.id) history.replaceState(null, "", "#" + ch.id);
+    if (location.hash.slice(1) !== ch.id) { try { history.replaceState(null, "", "#" + ch.id); } catch (e) { } }
     setStep(Math.min(step || 0, S.steps.length - 1), true);
     if (autoplay) play();
   }

@@ -504,16 +504,30 @@
           return '<div class="pq"><b>' + r.n + ". " + r.q + "</b><br>" + r.opts.map(function (o, i) { return "ABCD"[i] + ". " + o + (i === r.a ? " ✔" : ""); }).join("<br>") + "<br><i>解說：" + r.exp + "</i></div>";
         }).join("") + '<p style="text-align:center;font-size:9pt;margin-top:16pt">' + (window.LICENSE ? esc(window.licenseText()) + "<br>" : "") + esc(CREDIT) + "<br>" + esc(COPYRIGHT) + "</p>";
     });
+    /* 被嵌入（如 Google 協作平台）時，沙箱會擋下載與列印：改開新視窗處理 */
+    var FS = window.FrameSafe;
+    function viaWindow(action, btn) {
+      var sheet = answerSheetHTML(P, certURL);
+      var css = (sheet.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || "";
+      var body = (sheet.match(/<body>([\s\S]*)<\/body>/) || [])[1] || "";
+      if (!FS.openDoc({ title: "ISMS 結業證書與題目解答－" + info.name, css: css, html: body, filename: "ISMS課後測驗_題目與解答_" + info.name, png: certURL, pngName: "ISMS結業證書_" + info.name + ".png", action: action })) FS.blockedNotice(btn);
+    }
     document.getElementById("dlCert").addEventListener("click", function () {
-      if (certURL) download("ISMS結業證書_" + info.name + ".png", certURL);
+      if (!certURL) return;
+      if (FS && FS.framed) return viaWindow("png", this);
+      download("ISMS結業證書_" + info.name + ".png", certURL);
     });
     document.getElementById("dlSheet").addEventListener("click", function () {
+      if (FS && FS.framed) return viaWindow("download", this);
       var blob = new Blob([answerSheetHTML(P, certURL)], { type: "text/html;charset=utf-8" });
       var url = URL.createObjectURL(blob);
       download("ISMS課後測驗_題目與解答_" + info.name + ".html", url);
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
     });
-    document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+    document.getElementById("printBtn").addEventListener("click", function () {
+      if (FS && FS.framed) return viaWindow("print", this);
+      window.print();
+    });
     document.getElementById("redo").addEventListener("click", function () { attempt = null; state.passed = null; save(); renderQuiz(); window.scrollTo(0, 0); });
   }
 
