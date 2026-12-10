@@ -422,3 +422,5 @@ svg .hot.missed .hit { stroke: var(--sc-accent); stroke-width: 5; stroke-dasharr
   .picks.three { gap: 8px; }
 }
 @media (max-width: 480px) { .pick img { height: 110px; } .pick-n { font-size: 1rem; } }
+
+.rp-sign img.rp-seal { padding: 0; width: 84px; height: 84px; border-radius: 50%; border: 3px double var(--seal); object-fit: cover; background: #fdf5e0; transform: rotate(-4deg); }
