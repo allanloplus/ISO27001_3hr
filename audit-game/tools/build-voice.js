@@ -7,11 +7,12 @@ for (const f of ["scenes.js", "data-1.js", "data-2.js", "data-3.js"])
   vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8").replace(/\bAUDIT\.processes/g, "window.AUDIT.processes"), ctx);
 const AUD = ctx.window.AUDIT, LN = require("../js/lines.js"), PS = require("../../js/play-script.js");
 
-// 各角色的語音設定。Allan 與阿拉蕾沿用課程動畫版；稽核員三人各用不同男聲以便分辨。
+// 各角色的語音設定。全部使用台灣口音：Allan 與阿拉蕾沿用課程動畫版；
+// 三位稽核員與 Allan 同為台灣男聲（YunJhe），以音高與語速區分。
 const VOICES = {
-  "A:devil": { voice: "zh-CN-YunjianNeural", pitch: "-6Hz", rate: "-4%" },   // 大魔王：低沉有力
-  "A:fair": { voice: "zh-CN-YunyangNeural", pitch: "+0Hz", rate: "+0%" },    // 公正阿直：播報員般平穩
-  "A:nice": { voice: "zh-CN-YunxiNeural", pitch: "+2Hz", rate: "+3%" },      // 好先生：明亮親切
+  "A:devil": { voice: "zh-TW-YunJheNeural", pitch: "-20Hz", rate: "-8%" },   // 大魔王：低沉、慢、有壓迫感
+  "A:fair": { voice: "zh-TW-YunJheNeural", pitch: "+10Hz", rate: "-3%" },    // 公正阿直：清楚平穩
+  "A:nice": { voice: "zh-TW-YunJheNeural", pitch: "+22Hz", rate: "+5%" },    // 好先生：明亮輕快
   "C": { voice: "zh-TW-YunJheNeural", pitch: "-2Hz", rate: "+0%" },          // Allan 顧問（與課程相同）
   "R": { voice: "zh-TW-HsiaoYuNeural", pitch: "+55Hz", rate: "+6%" }         // 阿拉蕾（與課程相同）
 };
