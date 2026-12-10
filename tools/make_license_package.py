@@ -23,7 +23,7 @@ import argparse, datetime, json, os, re, shutil, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 授權版要包含的網站檔案
-SITE = ["index.html", "play.html", "css", "js", "assets", "audio"]
+SITE = ["index.html", "play.html", "css", "js", "assets", "audio", "audit-game"]
 AUDIO_TOOLS = ["build-script.js", "gen_audio.py"]
 
 CUSTOMER_README = """# ISMS 標準簡介線上課（ISO/IEC 27001:2022）授權版
@@ -42,6 +42,7 @@ CUSTOMER_README = """# ISMS 標準簡介線上課（ISO/IEC 27001:2022）授權�
 
 - 閱讀版（含課後測驗與結業證書）：`index.html`
 - 動畫互動版（講師與助教語音導讀）：`play.html`
+- 稽核實戰互動遊戲：`audit-game/index.html`（題目內容在 `audit-game/js/data-1.js`～`data-3.js`）
 - 課程文字內容：`js/content-1.js`～`js/content-3.js`；測驗題目：`js/quiz.js`
 {tools_note}
 ## 授權說明
