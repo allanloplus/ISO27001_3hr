@@ -669,7 +669,7 @@
     var o = overall(), selP = st.player, selA = st.auditor;
     function cards(list, kind, sel) {
       return list.map(function (c) {
-        return '<button type="button" class="pick' + (sel === c.id ? " on" : "") + '" data-' + kind + '="' + c.id + '" aria-pressed="' + (sel === c.id) + '"><img src="assets/' + (kind === "pl" ? "pl-" : "aud-") + c.id + '.webp" alt=""><span class="pick-n">' + c.name + '</span><span class="pick-t">' + c.tag + '</span><span class="pick-d">' + c.desc + "</span></button>";
+        return '<button type="button" class="pick' + (sel === c.id ? " on" : "") + '" data-' + kind + '="' + c.id + '" aria-pressed="' + (sel === c.id) + '"><img src="assets/' + (kind === "pl" ? "pl-" : "aud-") + c.id + '-face.webp" alt=""><span class="pick-b"><span class="pick-n">' + c.name + '</span><span class="pick-t">' + c.tag + '</span><span class="pick-d">' + c.desc + "</span></span></button>";
       }).join("");
     }
     app.innerHTML = '<div class="wrap home">' +
