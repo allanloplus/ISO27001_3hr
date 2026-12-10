@@ -445,3 +445,23 @@ svg .hot.missed .hit { stroke: var(--sc-accent); stroke-width: 5; stroke-dasharr
   .hero .who img { max-height: 120px; }
 }
 @media (max-width: 480px) { .pick img { height: 52px; width: 52px; } .pick { grid-template-columns: 52px minmax(0, 1fr); } }
+
+/* 拖拉題的手機操作：文件櫃固定在畫面下方並可左右滑動，往上拖就能放到目標；靠近畫面邊緣會自動捲動 */
+.tray-how { font-weight: 400; margin-left: 8px; }
+.tray-tip { display: block; color: var(--seal); font-size: .82rem; min-height: 0; }
+.tray-tip:empty { display: none; }
+.ord { touch-action: pan-y; }
+.ord .grip { touch-action: none; padding: 8px 6px; margin: -8px -4px; font-size: 1.1rem; cursor: grab; }
+@media (max-width: 860px), (pointer: coarse) {
+  .match .tray, .place .tray {
+    position: sticky; bottom: 0; z-index: 6; background: var(--surface); border: 2px solid var(--ink); border-radius: 12px 12px 0 0;
+    box-shadow: 0 -6px 14px rgba(0, 0, 0, .18); margin-inline: -6px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .locked .tray { position: static; box-shadow: none; }
+  .tray-b { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; min-height: 0; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .tray .chip { flex: none; max-width: 72vw; touch-action: pan-x; scroll-snap-align: start; }
+  .tray .chip small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tray-how { display: block; margin-left: 0; }
+  .slot-a { min-height: 52px; }
+  .zone { min-height: 92px; }
+}

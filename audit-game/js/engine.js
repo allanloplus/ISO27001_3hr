@@ -128,12 +128,30 @@
   app.addEventListener("click", function (e) { var s = e.target.closest(".spk"); if (s) s.dataset.skip = "1"; });
 
   /* ---------- 拖拉工具：拖曳或「點選→點目標」皆可 ---------- */
+  /* 拖曳中手指靠近畫面上下緣時自動捲動頁面（手機上目標常在畫面外） */
+  var edgeY = null, edgeRaf = 0, edgeBox = null;
+  function edgeScroll(y, box) {
+    edgeY = y; if (box) edgeBox = box;
+    if (edgeRaf || y == null) return;
+    (function loop() {
+      if (edgeY == null) { edgeRaf = 0; return; }
+      var h = window.innerHeight, zone = Math.min(110, h * 0.22), dy = 0;
+      if (edgeY < zone) dy = -Math.ceil((zone - edgeY) / 6) - 2;
+      else if (edgeY > h - zone) dy = Math.ceil((edgeY - (h - zone)) / 6) + 2;
+      /* 只在互動區的範圍內捲動，不會捲過頭 */
+      if (dy && edgeBox) { var r = edgeBox.getBoundingClientRect(); if ((dy < 0 && r.top >= 96) || (dy > 0 && r.bottom <= h - 8)) dy = 0; }
+      if (dy) window.scrollBy(0, dy);
+      edgeRaf = requestAnimationFrame(loop);
+    })();
+  }
   function dragBoard(root, onDrop) {
     var selected = null, drag = null;
     function setSel(id) {
       selected = id;
       root.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("sel", c.dataset.chip === id); });
       root.classList.toggle("placing", !!id);
+      var tip = root.querySelector(".tray-tip");
+      if (tip) { var c = id && root.querySelector('.chip[data-chip="' + id + '"] b'); tip.textContent = c ? "已選取「" + c.textContent + "」，請點上方要放的位置" : ""; }
     }
     root.addEventListener("pointerdown", function (e) {
       var chip = e.target.closest(".chip");
@@ -153,6 +171,7 @@
         drag.chip.classList.add("dragging");
       }
       drag.ghost.style.transform = "translate(" + (e.clientX - drag.ox) + "px," + (e.clientY - drag.oy) + "px)";
+      edgeScroll(e.clientY, root);
       var over = document.elementFromPoint(e.clientX, e.clientY);
       over = over && over.closest(".drop");
       root.querySelectorAll(".drop.over").forEach(function (d) { if (d !== over) d.classList.remove("over"); });
@@ -160,7 +179,7 @@
     }, { passive: true });
     function end(e) {
       if (!drag || (e && e.pointerId !== drag.pid)) return;
-      var d = drag; drag = null;
+      var d = drag; drag = null; edgeScroll(null);
       root.querySelectorAll(".drop.over").forEach(function (x) { x.classList.remove("over"); });
       if (!d.ghost) return;
       d.ghost.remove(); d.chip.classList.remove("dragging");
@@ -271,7 +290,7 @@
       root.innerHTML = '<div class="match"><div class="slots">' + it.slots.map(function (s, k) {
         var d = at[s.id] && it.docs.filter(function (x) { return x.id === at[s.id]; })[0];
         return '<div class="slot drop" data-drop="' + s.id + '"><div class="slot-q"><span class="no">' + (k + 1) + "</span>" + s.ask + '</div><div class="slot-a">' + (d ? chip(d) : '<span class="ph">把文件拖到這裡</span>') + "</div></div>";
-      }).join("") + '</div><div class="tray drop" data-drop="tray"><div class="tray-h">文件櫃（拖曳，或點選文件後再點要求）</div><div class="tray-b">' +
+      }).join("") + '</div><div class="tray drop" data-drop="tray"><div class="tray-h">文件櫃<span class="tray-how">拖到上方的要求，或先點文件、再點要求</span><span class="tray-tip"></span></div><div class="tray-b">' +
         docs.filter(function (d) { return !used[d.id]; }).map(chip).join("") + "</div></div></div>";
     }
     return {
@@ -309,7 +328,7 @@
       root.innerHTML = '<div class="place ' + (it.layout || "") + '"><div class="zones">' + it.zones.map(function (z) {
         return '<div class="zone drop z-' + z.id + '" data-drop="' + z.id + '"><div class="zone-h"><b>' + z.name + "</b>" + (z.desc ? "<small>" + z.desc + "</small>" : "") + '</div><div class="zone-b">' +
           chips.filter(function (c) { return at[c.id] === z.id; }).map(chip).join("") + "</div></div>";
-      }).join("") + '</div><div class="tray drop" data-drop="tray"><div class="tray-h">' + (it.trayName || "待配置項目") + '（拖曳，或點選後再點目標區）</div><div class="tray-b">' +
+      }).join("") + '</div><div class="tray drop" data-drop="tray"><div class="tray-h">' + (it.trayName || "待配置項目") + '<span class="tray-how">拖到上方的區域，或先點項目、再點區域</span><span class="tray-tip"></span></div><div class="tray-b">' +
         chips.filter(function (c) { return !at[c.id]; }).map(chip).join("") + "</div></div></div>";
     }
     return {
@@ -360,6 +379,7 @@
       });
       root.addEventListener("pointerdown", function (e) {
         var li = e.target.closest(".ord"); if (!li || e.target.closest("button") || root.classList.contains("locked")) return;
+        if (e.pointerType !== "mouse" && !e.target.closest(".grip")) return;
         drag = { k: +li.dataset.k, y: e.clientY, pid: e.pointerId, moved: false };
       });
       window.addEventListener("pointermove", function (e) {
@@ -369,10 +389,11 @@
         var items = root.querySelectorAll(".ord"), to = drag.k;
         items.forEach(function (li, i) { var r = li.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) to = Math.max(to, i); if (e.clientY < r.top + r.height / 2 && i < drag.k) to = Math.min(to, i); });
         items.forEach(function (li, i) { var r = li.getBoundingClientRect(); if (e.clientY >= r.top && e.clientY <= r.bottom) to = i; });
+        edgeScroll(e.clientY, root);
         if (to !== drag.k) { var v = seq.splice(drag.k, 1)[0]; seq.splice(to, 0, v); drag.k = to; draw(); }
         var cur = root.querySelector('.ord[data-k="' + drag.k + '"]'); if (cur) cur.classList.add("dragging");
       }, { passive: true });
-      function end() { if (drag) { drag = null; root.querySelectorAll(".ord.dragging").forEach(function (x) { x.classList.remove("dragging"); }); } }
+      function end() { edgeScroll(null); if (drag) { drag = null; root.querySelectorAll(".ord.dragging").forEach(function (x) { x.classList.remove("dragging"); }); } }
       window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
     }
     return {
