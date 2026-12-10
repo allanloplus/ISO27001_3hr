@@ -383,3 +383,42 @@ svg .hot.missed .hit { stroke: var(--sc-accent); stroke-width: 5; stroke-dasharr
 .sv-door { stroke: var(--sc-wood); stroke-width: 6; stroke-linecap: round; }
 .scene { overflow-x: auto; }
 .scene svg { min-width: 640px; }
+
+/* 角色選擇 */
+.choose { background: var(--surface); border: 2.5px solid var(--ink); border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+.choose h2 + .note { margin-top: -6px; }
+.picks { display: grid; gap: 12px; margin-bottom: 8px; }
+.picks.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; }
+.picks.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pick { display: grid; gap: 2px; justify-items: center; text-align: center; align-content: start; border: 2.5px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 0 0 12px; cursor: pointer; overflow: hidden; min-width: 0; transition: transform .1s; }
+.pick img { width: 100%; height: 220px; object-fit: cover; object-position: center top; background: #fdf5e0; display: block; border-bottom: 2px solid var(--rule); }
+.pick:hover { border-color: var(--ink); transform: translateY(-2px); }
+.pick.on { border-color: var(--seal); box-shadow: 4px 4px 0 var(--seal); }
+.pick.on img { border-color: var(--seal); }
+.pick.on .pick-n::before { content: "✓ "; color: var(--seal); }
+.pick-n { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; margin-top: 8px; }
+.pick-t { font-size: .74rem; font-weight: 700; letter-spacing: .1em; color: var(--seal); }
+.pick-d { font-size: .82rem; color: var(--muted); line-height: 1.5; padding: 0 10px; }
+
+/* 顧問 Allan 與玩家 */
+.spk.C .bub { background: var(--teal-soft); }
+.spk.C .bub > b { color: var(--teal); }
+.spk.C .bub::after { left: -9px; transform: rotate(45deg); }
+.spk.C.talking img { border-color: var(--teal); }
+.talk > .spk.C { grid-column: 1 / -1; max-width: 760px; }
+.adv .spk.C { grid-template-columns: 56px minmax(0, 1fr); margin-bottom: 4px; }
+.adv .spk.C img { width: 56px; height: 56px; }
+.adv .spk.C .bub { min-height: 56px; background: var(--surface); font-size: 1rem; }
+.adv .spk.C .bub::after { top: 18px; }
+.adv .spk.dim { opacity: 1; }
+.kind { display: flex; align-items: center; gap: 8px; }
+.kind .me { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ink); background: #fdf5e0; flex: none; }
+.kind b { color: var(--ink); font-size: .9rem; letter-spacing: 0; }
+.spk.A img { background: #fdf5e0; object-position: center; }
+.rp-sign em { font-family: var(--font-hand); font-style: normal; font-size: 1.7rem; line-height: 1.2; }
+@media (max-width: 860px) {
+  .pick img { height: 150px; }
+  .pick-d { font-size: .76rem; padding: 0 6px; }
+  .picks.three { gap: 8px; }
+}
+@media (max-width: 480px) { .pick img { height: 110px; } .pick-n { font-size: 1rem; } }
