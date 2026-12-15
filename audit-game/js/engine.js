@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var AUD = window.AUDIT, CTRL = window.CONTROLS || {}, SC = window.SCENES || {}, VOICE = window.AUDIT_VOICE || { keys: {} };
+  var AUD = window.AUDIT, CTRL = window.CONTROLS || {}, SC = window.SCENES || {}, VOICE = window.AUDIT_VOICE || { keys: {} }, ALLAN = window.AUDIT_VOICE_ALLAN || null;
   if (!AUD) return;
   var app = document.getElementById("app");
   var STORE = "isms-audit-game-v2";
@@ -61,8 +61,10 @@
   function refSort(a, b) { return refKey(a) - refKey(b); }
 
   /* ---------- 儲存 ---------- */
-  var st = { player: "", auditor: "", results: {}, opened: false, mute: false };
+  var st = { player: "", auditor: "", results: {}, opened: false, mute: false, yunjhe: false };
   try { var sv = JSON.parse(localStorage.getItem(STORE) || "null"); if (sv) st = Object.assign(st, sv); } catch (e) { }
+  /* Allan 顧問的聲音：預設本人聲音（audio/manifest-allan.js），網址 ?v=yunjhe 或按鈕切回雲哲系統語音 */
+  var vq = /[?&]v=(yunjhe|allan)\b/.exec(location.search); if (vq) st.yunjhe = vq[1] === "yunjhe";
   function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { } }
   function playerName() { return player().name; }
 
@@ -86,12 +88,13 @@
       el.hidden = false;
       delete el.dataset.skip;
       function finish() { if (done || !typed || !audioDone) return; done = true; el.classList.remove("talking"); res(); }
-      var cue = VOICE.keys[LN.key(who === "A" ? "A:" + aud().id : who, html)];
+      var vk = LN.key(who === "A" ? "A:" + aud().id : who, html), cue = VOICE.keys[vk], vf = cue && VOICE.files[cue[0]];
+      if (who === "C" && ALLAN && !st.yunjhe && ALLAN.keys[vk]) { cue = [-1].concat(ALLAN.keys[vk]); vf = ALLAN.file; }
       if (cue && !st.mute) {
         audioDone = false;
         tick = Math.max(18, Math.min(90, (cue[2] - cue[1]) * 1000 / Math.max(1, plain.length / 2) * 0.92));
         var aDone = function () { audioDone = true; finish(); };
-        loadFile(VOICE.files[cue[0]]).then(function (url) {
+        loadFile(vf).then(function (url) {
           if (tok !== talkTok || el.dataset.skip) return aDone();
           var go = function () {
             if (tok !== talkTok) return aDone();
@@ -837,6 +840,13 @@
     var syncMute = function () { mb.textContent = st.mute ? "🔇" : "🔊"; mb.setAttribute("aria-pressed", st.mute ? "true" : "false"); mb.title = st.mute ? "語音已關閉" : "語音已開啟"; };
     syncMute();
     mb.addEventListener("click", function () { st.mute = !st.mute; save(); syncMute(); if (st.mute) { try { audio.pause(); } catch (e) { } } });
+  }
+  var vb = document.getElementById("voiceBtn");
+  if (vb && ALLAN) {
+    vb.hidden = false;
+    var syncVoice = function () { vb.textContent = st.yunjhe ? "Allan：雲哲語音 ⇄" : "Allan：本人聲音 ⇄"; vb.title = "切換 Allan 顧問的聲音（目前：" + (st.yunjhe ? "雲哲系統語音" : "Allan 本人聲音") + "）"; };
+    syncVoice();
+    vb.addEventListener("click", function () { st.yunjhe = !st.yunjhe; save(); syncVoice(); });
   }
   route();
 })();
