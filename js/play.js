@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var COURSE = window.COURSE, PS = window.PlayScript, CUES = window.AUDIO_CUES || {};
+  var COURSE = window.COURSE, PS = window.PlayScript, CUES_YJ = window.AUDIO_CUES || {}, CUES_AL = window.AUDIO_CUES_ALLAN || {};
   var NEW = window.NEW_CONTROLS || [];
   var STORE = "isms27001-course-v1", PSTORE = "isms27001-play-v1";
   var TIPNAME = { consult: "顧問實務", audit: "稽核員視角", ng: "常見缺失", key: "重點" };
@@ -11,6 +11,9 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   var pref = load(PSTORE, { ch: null, step: 0, speed: 1, sub: true, auto: true });
+  /* 講師聲音：預設 Allan 本人聲音（audio/allan/、cues-allan.js，該章有才用），網址 ?v=yunjhe 或「講師」按鈕切回雲哲系統語音 */
+  var vq = /[?&]v=(yunjhe|allan)\b/.exec(location.search); if (vq) pref.yunjhe = vq[1] === "yunjhe";
+  var HAS_ALLAN = Object.keys(CUES_AL).length > 0, CUES = CUES_YJ;
 
   function fnv(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -25,12 +28,15 @@
     stopAll();
     var ch = COURSE[i];
     S.ch = i; S.steps = PS.build(ch); S.cur = 0; S.waiting = false; S.answered = {}; S.boardKey = "";
-    var c = CUES[ch.id];
+    var useAllan = !pref.yunjhe && !!CUES_AL[ch.id];
+    var c = useAllan ? CUES_AL[ch.id] : CUES_YJ[ch.id];
     var ok = c && c.cues.length === S.steps.length && c.cues.every(function (q, k) { return q[2] === fnv(S.steps[k].speak); });
     S.cues = ok ? c.cues : null;
     S.duration = ok ? c.duration : 0;
     S.mode = ok ? "audio" : ("speechSynthesis" in window ? "tts" : "silent");
-    if (ok) setAudio("audio/" + ch.id + ".mp3");
+    if (!ok && useAllan) { useAllan = false; c = CUES_YJ[ch.id]; ok = c && c.cues.length === S.steps.length && c.cues.every(function (q, k) { return q[2] === fnv(S.steps[k].speak); }); S.cues = ok ? c.cues : null; S.duration = ok ? c.duration : 0; if (ok) S.mode = "audio"; }
+    S.allan = useAllan;
+    if (ok) setAudio("audio/" + (useAllan ? "allan/" : "") + ch.id + ".mp3");
     else { S.ready = false; audio.removeAttribute("src"); }
 
     // 每一步要在黑板上顯示的內容
@@ -49,10 +55,11 @@
     $("chapTitle").textContent = ch.title;
     $("chapSub").textContent = ch.sub;
     $("modeNote").textContent = {
-      audio: "語音：講師為台灣男聲、助教為台灣小女生（預先合成之神經網路語音）。鍵盤：空白鍵播放／暫停，← → 上一句／下一句。",
+      audio: (S.allan ? "語音：講師為 Allan 本人聲音（AI 合成）、助教為台灣小女生。" : "語音：講師為台灣男聲、助教為台灣小女生（預先合成之神經網路語音）。") + "鍵盤：空白鍵播放／暫停，← → 上一句／下一句。",
       tts: "此單元使用瀏覽器內建中文語音播放，音色依裝置而異。",
       silent: "此裝置不支援語音，將以字幕動畫播放。"
     }[S.mode];
+    syncVoice();
     renderTranscript(); renderTicks(); renderChapters();
     pref.ch = ch.id; store(PSTORE, pref);
     if (location.hash.slice(1) !== ch.id) { try { history.replaceState(null, "", "#" + ch.id); } catch (e) { } }
@@ -509,6 +516,16 @@
     b.addEventListener("click", function () { pref[key] = !pref[key]; store(PSTORE, pref); sync(); if (key === "sub") $("speech").classList.toggle("nosub", !pref.sub); });
   }
   toggleBtn("btnSub", "sub"); toggleBtn("btnAuto", "auto");
+  function syncVoice() {
+    var b = $("btnVoice"); if (!b) return;
+    b.hidden = !HAS_ALLAN;
+    b.textContent = pref.yunjhe ? "講師：雲哲語音 ⇄" : "講師：Allan 本人 ⇄";
+    b.title = "切換講師聲音（目前：" + (pref.yunjhe ? "雲哲系統語音" : "Allan 本人聲音") + "）";
+  }
+  if ($("btnVoice")) $("btnVoice").addEventListener("click", function () {
+    pref.yunjhe = !pref.yunjhe; store(PSTORE, pref);
+    loadChapter(S.ch, S.cur, S.playing);
+  });
 
   var tl = $("timeline"), dragging = false;
   function tlPos(e) { var r = tl.getBoundingClientRect(); return (e.clientX - r.left) / r.width; }
