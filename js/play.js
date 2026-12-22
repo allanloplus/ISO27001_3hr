@@ -89,10 +89,11 @@
 
   /* ---------- 黑板 ---------- */
   function rowsHTML(items, tag) { return "<" + tag + ' class="rows">' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</" + tag + ">"; }
+  function played(sec) { return !sec.skipPlay; }
   function boardHTML(v) {
     var ch = COURSE[S.ch];
     if (v.kind === "title") {
-      return '<div class="title-card"><div class="chap">單元 ' + (S.ch + 1) + " · " + esc(ch.title) + "</div><h2>" + esc(ch.sections[v.sec].h) + '</h2><div class="b-tag">第 ' + (v.sec + 1) + " / " + ch.sections.length + " 段</div></div>";
+      return '<div class="title-card"><div class="chap">單元 ' + (S.ch + 1) + " · " + esc(ch.title) + "</div><h2>" + esc(ch.sections[v.sec].h) + '</h2><div class="b-tag">第 ' + (ch.sections.slice(0, v.sec).filter(played).length + 1) + " / " + ch.sections.filter(played).length + " 段</div></div>";
     }
     if (v.kind === "end") {
       var nxt = COURSE[S.ch + 1];
@@ -474,7 +475,7 @@
   /* ---------- 字幕稿、章節列表 ---------- */
   function renderTranscript() {
     $("transcript").innerHTML = S.steps.map(function (s, k) {
-      if (s.type === "title") return '<button class="tline sec R" data-k="' + k + '"><span class="tw">§' + (s.sec + 1) + "</span><span>" + esc(s.show) + "</span></button>";
+      if (s.type === "title") return '<button class="tline sec R" data-k="' + k + '"><span class="tw">§' + (COURSE[S.ch].sections.slice(0, s.sec).filter(played).length + 1) + "</span><span>" + esc(s.show) + "</span></button>";
       var txt = s.type === "check" ? "【隨堂測驗】" + PS.plain(s.show) : PS.plain(s.show);
       return '<button class="tline ' + s.who + '" data-k="' + k + '"><span class="tw">' + (s.who === "A" ? "Allan" : "阿拉蕾") + "</span><span>" + esc(txt) + "</span></button>";
     }).join("");

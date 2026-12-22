@@ -56,6 +56,7 @@
     var steps = [];
     function add(o) { steps.push(o); }
     ch.sections.forEach(function (sec, si) {
+      if (sec.skipPlay) return; // 標示 skipPlay 的小節只在閱讀版顯示
       add({ who: "R", type: "title", sec: si, block: -1, show: sec.h, speak: (si === 0 ? "我們開始囉！" : "下一段！") + "主題是：" + sec.h });
       sec.b.forEach(function (b, bi) {
         var base = { sec: si, block: bi };
