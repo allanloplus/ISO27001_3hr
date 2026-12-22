@@ -14,7 +14,7 @@ window.COURSE = window.COURSE || [];
 window.COURSE.push({
   id: "intro",
   part: "開場",
-  title: "課程導覽與講師介紹",
+  title: "課程導覽",
   sub: "認識講師、助教與這門課怎麼上",
   mins: 8,
   sections: [
