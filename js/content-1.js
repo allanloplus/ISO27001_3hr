@@ -15,7 +15,7 @@ window.COURSE.push({
   id: "intro",
   part: "開場",
   title: "課程導覽",
-  sub: "認識講師、助教與這門課怎麼上",
+  sub: "這門課怎麼上",
   mins: 8,
   sections: [
     {
